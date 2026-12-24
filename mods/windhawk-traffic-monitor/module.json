@@ -1,0 +1,7 @@
+{
+  "id": "windhawk-traffic-monitor",
+  "name": "Windhawk Traffic Monitor",
+  "upstream": "https://github.com/lo0kie/windhawk-traffic-monitor",
+  "entry": "src/mod.wh.cpp",
+  "artifact": "dist/windhawk-traffic-monitor.wh.cpp"
+}

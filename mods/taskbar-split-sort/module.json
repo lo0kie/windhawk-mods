@@ -1,0 +1,7 @@
+{
+  "id": "taskbar-split-sort",
+  "name": "Taskbar Window Split & Sort",
+  "upstream": "https://github.com/ramensoftware/windhawk-mods/blob/main/mods/taskbar-grouping.wh.cpp",
+  "entry": "src/mod.wh.cpp",
+  "artifact": "dist/taskbar-split-sort.wh.cpp"
+}

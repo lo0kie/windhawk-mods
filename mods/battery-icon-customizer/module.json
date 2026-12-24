@@ -1,0 +1,7 @@
+{
+  "id": "battery-icon-customizer",
+  "name": "Taskbar Battery Icon Customizer",
+  "upstream": "https://github.com/LoneFaizaan/battery-icon-customizer",
+  "entry": "src/mod.wh.cpp",
+  "artifact": "dist/battery-icon-customizer.wh.cpp"
+}

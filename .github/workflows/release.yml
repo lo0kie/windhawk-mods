@@ -1,0 +1,65 @@
+name: release
+
+on:
+  push:
+    tags: ["*-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Resolve mod id from tag
+        id: mod
+        run: |
+          tag="$GITHUB_REF_NAME"
+          mod_id="${tag%-v*}"
+          version="${tag##*-v}"
+          if [ -z "$mod_id" ] || [ "$mod_id" = "$tag" ] || [ "$version" = "$tag" ]; then
+            echo "invalid tag: $tag" >&2
+            exit 1
+          fi
+          echo "id=$mod_id" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag version matches mod metadata
+        env:
+          MOD_ID: ${{ steps.mod.outputs.id }}
+          TAG_VERSION: ${{ steps.mod.outputs.version }}
+        run: |
+          python - "$MOD_ID" "$TAG_VERSION" <<'PY'
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "scripts")
+          from common import MODS_DIR, amalgamate, load_manifest, read_metadata
+
+          mod_id, tag_version = sys.argv[1], sys.argv[2]
+          mod_dir = MODS_DIR / mod_id
+          manifest = load_manifest(mod_dir)
+          entry = mod_dir / manifest.get("entry", "src/mod.wh.cpp")
+          if not entry.is_file():
+              raise SystemExit(f"missing {entry}")
+          version = read_metadata(amalgamate(entry)).get("version")
+          if version != tag_version:
+              raise SystemExit(f"tag version {tag_version} != {mod_id} @version {version}")
+          print(f"{mod_id} {version}")
+          PY
+
+      - name: Build mod
+        env:
+          MOD_ID: ${{ steps.mod.outputs.id }}
+        run: python scripts/monorepo.py build "$MOD_ID"
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ steps.mod.outputs.id }}.wh.cpp

@@ -1,0 +1,43 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: List mods
+        run: python scripts/monorepo.py list
+
+      - name: Check mods
+        run: python scripts/monorepo.py check
+
+      - name: Build mods
+        run: python scripts/monorepo.py build
+
+      - name: Verify dist artifacts
+        run: |
+          shopt -s nullglob
+          files=(dist/*.wh.cpp)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "no dist artifacts produced" >&2
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            test -s "$f" || { echo "empty artifact: $f" >&2; exit 1; }
+            head -n 1 "$f" | grep -q '^// ==WindhawkMod==' \
+              || { echo "missing // ==WindhawkMod== header: $f" >&2; exit 1; }
+            echo "OK $f"
+          done

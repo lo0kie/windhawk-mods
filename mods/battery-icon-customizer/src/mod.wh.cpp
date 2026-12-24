@@ -1,0 +1,16 @@
+#include "mod_meta.inc"
+
+#include "preamble.h"
+
+#include "settings.h"
+#include "xaml_helpers.h"
+#include "battery_state.h"
+#include "battery_icon.h"
+#include "apple_style.h"
+#include "text_style.h"
+#include "animations.h"
+#include "icon_update.h"
+#include "tray_icon.h"
+#include "taskbar.h"
+#include "hooks.h"
+#include "mod_entry.h"
